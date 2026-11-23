@@ -5,47 +5,57 @@
 
 \begin{document}
 
-\title{Expense Tracker: An Offline-First Android Application for Personal Finance}
+\title{Expense Tracker: A Native Android App with Jetpack Compose, Room, and Intents}
 
 \begin{abstract}
-Small everyday purchases are easy to forget, making it difficult for students and other users to understand where their money goes over a month. Expense Tracker is a native Android application that provides a simple, offline-first way to record expenses, organize them by category, and compare current-month spending with a personal budget. The application is implemented in Kotlin. Jetpack Compose provides the primary user interface, while a small XML-defined budget meter is hosted inside Compose to demonstrate interoperability with the traditional Android view system. Room stores expense records locally, and Preferences DataStore saves the selected display currency and monthly budget. The app also uses Android Intents to open expense details, share expense summaries, and request a nearby ATM search from a compatible maps application. This project demonstrates how declarative UI, local persistence, and inter-application communication can be combined in a compact personal-finance tool.
+Many students and young professionals lose track of small daily purchases, which makes monthly budgeting difficult. This project presents Expense Tracker, a native Android application written in Kotlin that lets users record expenses, organize them by category, review spending summaries, and compare current-month spending with a personal budget. The interface is built primarily with Jetpack Compose. A small XML budget meter is embedded in Compose to demonstrate interoperability with the Android View system. Room stores expense records locally, while Preferences DataStore remembers the selected display currency and monthly budget. The app also uses Android Intents: an explicit Intent opens the details screen for a selected expense, and implicit Intents share expense information or request an ATM search from a compatible maps application. The app's core features work offline. This abstract describes the problem, the architecture, the Android concepts used, and an evaluation plan.
 \end{abstract}
 
-\keywords{Android, Kotlin, Jetpack Compose, XML, Room, DataStore, Intents, expense tracking}
+\keywords{Android, Kotlin, Jetpack Compose, XML, Room, DataStore, Intents, personal finance}
 
 \maketitle
 
 \section{Introduction}
-Mobile devices make it practical to record a purchase close to the time it occurs, but a useful expense tracker must also make those records easy to review. Users may otherwise lose track of small purchases, overlook patterns across spending categories, or exceed a planned monthly limit without noticing. Many finance applications add account creation, online services, or features beyond what is needed for this basic workflow.
+Small purchases are easy to forget, making it difficult to understand where money goes over a month. A mobile expense tracker can make recording a purchase convenient, but users also need a clear way to review spending and notice when it approaches a limit. This project focuses on that workflow without requiring an account or network connection for its core features.
 
-Expense Tracker addresses this problem with a focused Android application that works with data stored on the device. Its primary workflow is to add an expense, review it later, correct or remove it, and use summaries to understand spending. The project also serves as an implementation of mobile-computing concepts: Compose-based UI, lifecycle-aware state, local relational persistence, key-value preferences, and communication between Android applications.
+Expense Tracker is both a personal-finance tool and a mobile-computing project. It demonstrates a declarative Android interface, local relational persistence, saved preferences, lifecycle-aware state, and communication with other applications through Intents.
 
-\section{Application Features}
-Each expense includes a title, a positive amount, a category, a date, and an optional note. Users can create, view, edit, and delete expense records. The home screen displays total spending and a category summary; category filters let users focus the list on one type of expense. The supported categories are Food, Transport, Bills, Shopping, Health, and Other.
-
-The app includes a monthly budget setting. It compares the sum of expenses in the current calendar month with the saved budget and shows the amount spent, the remaining amount, or the amount by which spending exceeds the limit. A visual category breakdown uses horizontal bars scaled relative to the highest category total for that month.
-
-Users can select EGP, USD, EUR, or SAR as the display currency. The preference is remembered between launches. The selection changes formatting and the displayed currency label; the application does not perform exchange-rate conversion. From an expense details screen, users can share a short text description or request an ATM search from an installed maps application. The home screen can share a text summary of overall and category totals.
+\section{Features}
+The application supports the following functions.
+\begin{itemize}
+\item \textbf{Expense management.} Users can create, view, edit, and delete records. Each expense has a title, amount, category, date, and optional note. Validation prevents an empty title or a non-positive amount from being saved.
+\item \textbf{Summaries and categories.} The home screen shows total spending, category totals, and a visual breakdown for the current month. Category filters help users focus the expense list.
+\item \textbf{Monthly budget.} Users can set a monthly spending limit and see the amount spent, the remaining balance, or how much spending exceeds the limit.
+\item \textbf{Currency preference.} Users can choose EGP, USD, EUR, or SAR; the choice is remembered between launches. The preference changes the displayed currency label and formatting, but does not convert amounts using exchange rates.
+\item \textbf{Sharing and discovery.} Users can share an expense or spending summary and request an ATM search from an installed maps application.
+\end{itemize}
 
 \section{Architecture and Android Concepts}
-The application uses a small separation between UI, state, and data responsibilities. Activities host Compose content. A ViewModel exposes observable state and handles user actions, while Room and DataStore provide local persistence. This organization keeps UI rendering separate from storage operations and allows totals and lists to respond to changes in saved records.
+The app follows a simple MVVM structure with data flowing from the local storage layer through the ViewModel to the UI, as summarized in Table~\ref{tab:layers}.
 
-\paragraph{Jetpack Compose and XML interoperability.} Jetpack Compose is the primary UI toolkit. The home screen, details screen, dialogs, category filters, budget editor, and summary cards are composable functions. Lifecycle-aware collection connects StateFlow values from the ViewModel to the visible UI. The monthly budget meter is a focused interoperability example: its label and horizontal progress bar are defined in an XML layout and inflated with Compose's AndroidView. Compose supplies the current percentage and over-budget state, while the rest of the budget card and all surrounding screens remain Compose-based.
+\begin{table}[t]
+\caption{Layers of the application}
+\label{tab:layers}
+\begin{tabular}{ll}
+\textbf{Layer} & \textbf{Responsibility} \\
+UI & Compose screens observe state and send user events. \\
+ViewModel & Holds UI state and derives spending summaries. \\
+Data & Room stores expenses; DataStore stores preferences. \\
+\end{tabular}
+\end{table}
 
-\paragraph{Local persistence.} Room stores expense records in a local database. The expense entity contains an auto-generated identifier, title, amount, category, date in Unix milliseconds, and optional note. DAO queries expose all expenses ordered by date and an individual expense by identifier as Flows. An upsert operation supports both insertion and editing, and a delete operation removes a record. Because these queries are observable, writes are reflected in derived totals and lists without a separate refresh action.
+\paragraph{Jetpack Compose and XML.} Compose provides the primary interface, including the home and details screens, forms, filters, and summary cards. The monthly budget meter is defined in XML and hosted inside Compose with AndroidView. This demonstrates interoperability while keeping Compose as the UI core.
 
-Preferences DataStore is used for small key-value settings rather than relational expense data. It stores the selected display currency and monthly budget. The app is designed to keep this information locally and does not require a network connection or account for its core features.
+\paragraph{Persistence.} Room stores expense records in a local database. DAO Flow queries observe all expenses and individual records. An Upsert operation supports both creating and editing an expense, while a delete operation removes it. Preferences DataStore stores the selected display currency and monthly budget as small key-value settings.
 
-\paragraph{Intents and navigation.} Selecting an expense launches the details activity with an explicit Intent that carries the expense identifier. Sharing uses the implicit \texttt{ACTION\_SEND} action with plain text. The ATM action uses an implicit \texttt{ACTION\_VIEW} Intent with a \texttt{geo:} query. Android can route these requests to compatible installed applications; the app reports when no handler is available.
+\paragraph{State and Kotlin.} The ViewModel exposes observable values using StateFlow and performs database and preference updates in viewModelScope. Compose collects state so that totals and lists update after stored data changes. The implementation uses Kotlin data classes, immutable val properties where practical, lambdas for UI events, and extension helpers for formatting and Intent handling.
 
-\paragraph{Kotlin implementation.} The data model uses a Kotlin data class and immutable properties where practical. Extension helpers handle date and currency formatting and safe Intent launches. Lambdas represent UI events, and StateFlow provides observable state from the ViewModel. These choices make common behavior explicit and keep the example compact enough to review in a course project.
+\paragraph{Intents.} Selecting an expense opens its details screen with an explicit Intent carrying the expense identifier. Sharing text uses the implicit ACTION\_SEND action, while ATM discovery uses ACTION\_VIEW with a geo: URI. The app handles cases where no compatible application is installed.
 
-\section{Evaluation Approach and Scope}
-The essential workflows can be evaluated by adding, editing, filtering, sharing, and deleting expenses; checking the monthly budget after records change; and restarting the app to confirm that expenses and preferences persist. Intent behavior can be checked on a device or emulator with compatible sharing and maps applications installed. These workflows describe an evaluation approach and do not claim a formal usability study.
-
-The current prototype is intentionally scoped. It does not synchronize records between devices, authenticate users, attach receipt images, export CSV files, or convert between currencies. Its chart and budget comparison cover the current local calendar month. These boundaries keep the implementation centered on expense entry, local persistence, and understandable summaries.
+\section{Planned Evaluation}
+The main workflows can be evaluated on an emulator and a physical device: adding, editing, filtering, sharing, and deleting expenses; checking monthly summaries and the budget after records change; and restarting the app to confirm that expense and preference data persist. The layout should also be reviewed at different screen sizes. Intent behavior can be checked when compatible sharing and maps applications are installed. These checks are a plan for evaluation and do not claim a completed user study.
 
 \section{Conclusion}
-Expense Tracker combines a Compose-first Android interface with Room, DataStore, and Android Intents to support an offline expense-tracking workflow. Its category summaries and monthly budget make saved records useful for reviewing spending, while the XML budget meter demonstrates how a traditional Android view can be embedded without replacing Compose as the UI core. The project provides a compact example of integrating platform UI, persistence, state, and inter-application communication in a native mobile application.
+Expense Tracker combines a Compose-first interface with Room, DataStore, and Android Intents to support offline expense tracking. Category summaries and a monthly budget help users review spending, while the XML budget meter demonstrates how a traditional Android view can work within a Compose application. The project brings together common Android UI, persistence, state, and inter-application communication concepts in a compact application.
 
 \end{document}
