@@ -18,9 +18,9 @@ Explain how the user opens the assistant, gives consent before sending a prompt,
 
 ### Speaker 2 — Gemini function call and backend boundary
 
-**Files:** `agent-backend/app/main.py`, `agent-backend/README.md`, `.env.example`.
+**Files:** `agent-backend/app/main.py`, `agent-backend/README.md`, `agent-backend/.env.example`.
 
-Explain the `propose_expense` function schema, the allow-listed categories and field validation, and why the backend returns a proposal instead of storing anything. The Gemini key belongs in the backend's ignored `.env` file, never in the APK or GitHub.
+Explain the `propose_expense` function schema, the allow-listed categories and field validation, and why the backend returns a proposal instead of storing anything. Gemini use is restricted to 18+ API users and adult-audience clients. Only an adult course supervisor may operate an approved live endpoint for adult users; a student under 18 must not create/use credentials or trigger live requests. Keys never belong in the APK or GitHub.
 
 **Question to prepare for:** Why does the model not write to Room? The backend is separate from the Android database, and requiring the user's confirmation prevents an incorrect model response from becoming a saved record.
 

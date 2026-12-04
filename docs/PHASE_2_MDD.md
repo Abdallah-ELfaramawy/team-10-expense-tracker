@@ -1,6 +1,6 @@
 # Expense Tracker - Phase 2 Mobile Design Document
 
-**Status:** Implementation is substantially complete and CI is green. GitHub Actions run [#13](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47352555763) passed Android tests/APK build, Flutter analysis/widget tests/APK build, and backend tests. Nine Android JUnit/Mockito tests and six backend unit tests pass in CI. Live Gemini use and Flutter-to-Android handoff still need a configured provider key and a device/emulator demonstration. Individual contribution evidence and reflections must be supplied by the students themselves.
+**Status:** Android, Flutter, and backend implementation checks pass in GitHub Actions run [#14](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47353699012). The workflow publishes both APKs. Live Gemini remains unverified: the Gemini API requires the API user to be 18+ and disallows API clients likely to be used by under-18s, so only an adult course supervisor may operate an institution-authorized endpoint for the adult-only audience. Flutter-to-Android handoff still needs a device/emulator demonstration. Individual contribution evidence and reflections must be supplied by the students themselves.
 **Document purpose:** Plan work against the Phase 2 grading rubric and provide an implementation and review checklist.
 **MDD interpretation:** This document uses MDD to mean *Mobile Design Document*.
 
@@ -22,7 +22,7 @@ The current repository contains a native Android app with:
 - Expense summaries, categories, monthly budget UI, and a small XML budget meter embedded in Compose.
 - Android Intents for opening expense details, sharing text, and launching an ATM map search.
 
-Phase 2 additions include a standalone Flutter draft companion, an Android deep-link receiver with validation and a confirmation form, an AI assistant UI/client, a Gemini function-calling backend implemented with Python's standard library, Android JUnit/Mockito unit tests, backend unit tests, and a Flutter widget test. GitHub Actions run [#13](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47352555763) passes all three jobs and publishes both native Android and Flutter companion debug APKs. There are no instrumented Espresso tests. No live Gemini call has been verified because the backend requires a server-side provider key. A physical-device cross-app handoff has not yet been demonstrated; the current environment has no Flutter SDK, Android emulator, or connected device.
+Phase 2 additions include a standalone Flutter draft companion, an Android deep-link receiver with validation and a confirmation form, an AI assistant UI/client, a Gemini function-calling backend implemented with Python's standard library, Android JUnit/Mockito unit tests, backend unit tests, and a Flutter widget test. GitHub Actions run [#14](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47353699012) passes all three jobs and publishes both native Android and Flutter companion debug APKs. There are no instrumented Espresso tests. No live Gemini call has been verified; the API's 18+ and adult-audience restrictions require any live demonstration to be operated by an adult course supervisor for adult users. A physical-device cross-app handoff has not yet been demonstrated; this environment has no Flutter SDK, Android emulator, or connected device.
 
 ## 3. Rubric-to-deliverable mapping
 
@@ -40,9 +40,9 @@ Phase 2 additions include a standalone Flutter draft companion, an Android deep-
 |---|---|---|
 | Flutter-to-Android draft | Flutter analysis, widget test, and companion APK build pass in CI; Android receiver builds | Install both APKs and verify cross-app launch and confirmed save on a device/emulator. |
 | Android draft validation/confirmation | Implemented and Android build passes | Manually exercise accepted and rejected URIs on a device/emulator. |
-| AI assistant flow | Compose UI, Android client, function schema, and standard-library Python backend implemented | Add a server-side Gemini key, run backend, and verify real function-call/clarification responses. |
+| AI assistant flow | Compose UI, Android client, allow-listed function schema, and standard-library Python backend implemented | Adult course supervisor must approve terms/audience and operate live Gemini for adult users; no under-18 developer should create/use API credentials or trigger live requests. |
 | JUnit/Mockito | Nine tests pass locally and in CI across URI parsing, shared draft validation, and DAO save/rejection behavior | Add further coverage for new domain behavior if the team expands scope. |
-| Automated CI | Android, Flutter (analysis, widget test, APK), and backend jobs all pass in [run #13](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47352555763) | Keep the workflow green as changes are submitted. |
+| Automated CI | Android, Flutter (analysis, widget test, APK), and backend jobs all pass in [run #14](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47353699012) | Keep the workflow green as changes are submitted. |
 | Espresso | Not implemented | Optional/remaining, depending on time and emulator availability. |
 | Six-person contribution/presentation evidence | Not a code feature | Team must create individual commits and prepare each presentation. |
 
