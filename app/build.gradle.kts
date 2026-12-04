@@ -5,6 +5,12 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Read agent URL/token from local.properties (git-ignored) so secrets stay out of Git.
+val localProps = java.util.Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.example.expensetracker"
     compileSdk = 34
@@ -15,9 +21,13 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-        val agentApiBaseUrl = providers.gradleProperty("agentApiBaseUrl").orElse("http://10.0.2.2:8000").get()
+        val agentApiBaseUrl = providers.gradleProperty("agentApiBaseUrl").orNull
+            ?: localProps.getProperty("agentApiBaseUrl")
+            ?: "http://10.0.2.2:8000"
         buildConfigField("String", "AGENT_API_BASE_URL", "\"$agentApiBaseUrl\"")
-        val agentApiToken = providers.gradleProperty("agentApiToken").orElse("").get()
+        val agentApiToken = providers.gradleProperty("agentApiToken").orNull
+            ?: localProps.getProperty("agentApiToken")
+            ?: ""
         buildConfigField("String", "AGENT_API_TOKEN", "\"$agentApiToken\"")
     }
     buildTypes {
