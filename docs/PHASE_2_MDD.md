@@ -1,6 +1,6 @@
 # Expense Tracker - Phase 2 Mobile Design Document
 
-**Status:** Implementation in progress. The Android draft flow and debug APK build are verified; nine JUnit/Mockito tests and six backend unit tests pass locally. A Flutter widget test and cloud CI workflow are added, but CI has not run yet. A live Gemini call still needs a server-side API key.
+**Status:** Implementation in progress. Android tests/build, Flutter analysis/widget tests, and backend tests all pass in GitHub Actions run [#3](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47340106964). Nine Android JUnit/Mockito tests and six backend unit tests also pass locally. Live Gemini and physical-device handoff still need configuration/device validation.
 **Document purpose:** Plan work against the Phase 2 grading rubric and provide an implementation and review checklist.
 **MDD interpretation:** This document uses MDD to mean *Mobile Design Document*.
 
@@ -20,7 +20,7 @@ The current repository contains a native Android app with:
 - Expense summaries, categories, monthly budget UI, and a small XML budget meter embedded in Compose.
 - Android Intents for opening expense details, sharing text, and launching an ATM map search.
 
-Phase 2 additions currently include a standalone Flutter draft companion, an Android deep-link receiver with validation and a confirmation form, an AI assistant UI/client, a Gemini function-calling backend implemented with Python's standard library, Android JUnit/Mockito unit tests, backend unit tests, and a Flutter widget test. The Android unit-test task passes (9 tests), the backend unit tests pass (6 tests), and `assembleDebug` succeeds. A GitHub Actions workflow is configured to run Android tests/build, Flutter analysis/widget tests, and backend tests without installing Flutter on the developer's PC; the workflow has not run yet. There are no instrumented Espresso tests. No live Gemini call has been verified because the backend needs a server-side API key. No Flutter SDK, Android emulator, or connected device is available in the current environment, so live cross-app handoff remains unverified.
+Phase 2 additions currently include a standalone Flutter draft companion, an Android deep-link receiver with validation and a confirmation form, an AI assistant UI/client, a Gemini function-calling backend implemented with Python's standard library, Android JUnit/Mockito unit tests, backend unit tests, and a Flutter widget test. The Android unit-test task passes (9 tests), the backend unit tests pass (6 tests), and `assembleDebug` succeeds. GitHub Actions run [#3](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47340106964) passed all three jobs: Android tests/APK build, Flutter analysis/widget tests, and backend tests. The workflow artifact contains the debug APK. There are no instrumented Espresso tests. No live Gemini call has been verified because the backend needs a server-side API key. No Flutter SDK, Android emulator, or connected device is available in the current environment, so live cross-app handoff remains unverified.
 
 ## 3. Rubric-to-deliverable mapping
 
@@ -36,10 +36,11 @@ Phase 2 additions currently include a standalone Flutter draft companion, an And
 
 | Area | Status | Remaining work |
 |---|---|---|
-| Flutter-to-Android draft | Flutter form, URI launch, and Android receiver implemented; widget test and cloud validation workflow added | Run GitHub Actions and verify cross-app launch on a device/emulator with both apps installed. |
+| Flutter-to-Android draft | Flutter analysis and widget test pass in CI; Android receiver builds | Verify cross-app launch on a device/emulator with both apps installed. |
 | Android draft validation/confirmation | Implemented and Android build passes | Manually exercise accepted and rejected URIs on a device/emulator. |
 | AI assistant flow | Compose UI, Android client, function schema, and standard-library Python backend implemented | Add a server-side Gemini key, run backend, and verify real function-call/clarification responses. |
-| JUnit/Mockito | Nine tests pass across URI parsing, shared draft validation, and DAO save/rejection behavior | Add further coverage for analytics or other new domain behavior if the team expands scope. |
+| JUnit/Mockito | Nine tests pass locally and in CI across URI parsing, shared draft validation, and DAO save/rejection behavior | Add further coverage for new domain behavior if the team expands scope. |
+| Automated CI | Android, Flutter, and backend jobs all pass in [run #3](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47340106964) | Keep the workflow green as changes are submitted. |
 | Espresso | Not implemented | Optional/remaining, depending on time and emulator availability. |
 | Six-person contribution/presentation evidence | Not a code feature | Team must create individual commits and prepare each presentation. |
 
@@ -149,7 +150,7 @@ All members should make commits for their own work and be able to explain the en
 2. **Contracts first:** The current draft contracts are `POST /v1/expense-assistant` for an AI proposal and `expensetracker://expense/new?...` for Flutter-to-Android handoff. Review the example payloads and invalid-input behavior with the team and instructor.
 3. **Parallel implementation:** Build the assistant flow, Flutter spike, and testable domain boundary in separate branches. Keep existing Android manual flows usable.
 4. **Integration:** Merge changes in small pull requests; test deep-link validation, user confirmation, offline fallback, and Room persistence.
-5. **Release candidate:** The Android JUnit/Mockito tests and debug APK build pass. Build/run Flutter, manually demonstrate the Flutter and live AI paths on a device/emulator, and update README/documentation with that evidence.
+5. **Release candidate:** Android JUnit/Mockito tests and APK build, Flutter analysis/widget test, and backend unit tests pass in CI. Manually demonstrate Flutter handoff and live AI on a device/emulator, and update README/documentation with that evidence.
 6. **Submission:** Push the agreed final commit to the same GitHub repository and `main` branch before the deadline specified by the instructor. Verify the commit visible on GitHub is the intended submission head.
 
 **Definition of done:** All three 5% group deliverables have runnable evidence; the native app's existing features still work; tests pass with documented commands; no secrets are committed; six members have visible contribution evidence; and each member can explain their part and the overall architecture.
