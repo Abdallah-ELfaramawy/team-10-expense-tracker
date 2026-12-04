@@ -4,6 +4,8 @@
 **Document purpose:** Plan work against the Phase 2 grading rubric and provide an implementation and review checklist.
 **MDD interpretation:** This document uses MDD to mean *Mobile Design Document*.
 
+The six-speaker outline and per-student reflection template are in [the Phase 2 presentation guide](PHASE_2_PRESENTATION_GUIDE.md).
+
 ## 1. Phase 2 goals
 
 Phase 2 extends the existing Android expense tracker with three group deliverables: an agentic AI feature (5%), a Flutter project that integrates with the Android app (5%), and automated tests (5%). Individual grading also includes contribution evidence (1%) and each student's reflection/presentation (4%).
