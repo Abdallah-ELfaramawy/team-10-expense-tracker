@@ -105,7 +105,16 @@ jobs:
             adb shell am start -W -a android.intent.action.VIEW -d 'expensetracker://expense/new?title=CI%20Lunch&amount=42&category=Food&note=Emulator%20handoff'
             adb shell uiautomator dump /sdcard/expense-tracker-window.xml
             adb pull /sdcard/expense-tracker-window.xml "$RUNNER_TEMP/expense-tracker-window.xml"
-            python -c 'import os, xml.etree.ElementTree as ET; from pathlib import Path; root=ET.parse(Path(os.environ["RUNNER_TEMP"])/"expense-tracker-window.xml").getroot(); visible={v for n in root.iter("node") for v in (n.attrib.get("text",""),n.attrib.get("content-desc","")) if v}; expected={"Add expense","CI Lunch","42.0","Food","Emulator handoff","Save"}; print("Visible Android UI values:",sorted(visible)); missing=expected-visible; assert not missing, f"Missing visible UI values: {sorted(missing)}"'
+            adb shell screencap -p /sdcard/expense-tracker-screen.png
+            adb pull /sdcard/expense-tracker-screen.png "$RUNNER_TEMP/expense-tracker-screen.png"
+            python -c 'import os, xml.etree.ElementTree as ET; from pathlib import Path; root=ET.parse(Path(os.environ["RUNNER_TEMP"])/"expense-tracker-window.xml").getroot(); visible={v for n in root.iter("node") for v in (n.attrib.get("text",""),n.attrib.get("content-desc",""),n.attrib.get("hint","")) if v}; nodes=[(n.attrib.get("text",""),n.attrib.get("content-desc",""),n.attrib.get("hint",""),n.attrib.get("bounds","")) for n in root.iter("node") if any(n.attrib.get(k) for k in ("text","content-desc","hint"))]; expected={"Add expense","CI Lunch","42.0","Food","Emulator handoff","Save"}; print("Visible Android UI values:",sorted(visible)); print("Accessible Android nodes:",nodes); missing=expected-visible; assert not missing, f"Missing visible UI values: {sorted(missing)}"'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: android-deeplink-smoke-diagnostics-${{ github.run_number }}
+          path: ${{ runner.temp }}/expense-tracker-*
+          if-no-files-found: ignore
+          retention-days: 3
 
   agent-backend:
     name: AI backend validation
