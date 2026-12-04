@@ -49,7 +49,7 @@ The two-page abstract is available as [PDF](docs/abstract.pdf) and [LaTeX source
 The [Phase 2 Mobile Design Document](docs/PHASE_2_MDD.md) maps the new rubric to the design, task split, current evidence, and remaining manual demonstrations.
 The [Phase 2 presentation and contribution guide](docs/PHASE_2_PRESENTATION_GUIDE.md) gives each of six speakers an outline and an honest reflection template.
 Phase 2 implementation includes an Android draft receiver, the separate [Flutter companion](flutter_companion/README.md), and a development-only [AI backend](agent-backend/README.md). The AI service requires a provider API key configured on the backend; no key is stored in the Android or Flutter app.
-The [GitHub Actions validation run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47340106964) passed Android, Flutter, and backend checks and published a debug APK artifact.
+The [latest successful GitHub Actions validation run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47352555763) passed Android tests/build, Flutter analysis/widget tests/APK build, and backend tests. It publishes both the native Android APK and the Flutter companion APK as downloadable artifacts.
 
 ## Course rubric references
 

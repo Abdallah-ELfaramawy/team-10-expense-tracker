@@ -54,7 +54,7 @@ Describe the JUnit tests for URI parsing, shared draft validation, and the DAO b
 
 **Files:** `.github/workflows/phase2-validation.yml`, `docs/PHASE_2_MDD.md`, this guide.
 
-Explain that CI builds and tests Android, analyzes/tests Flutter, and compiles/tests the backend. Point to the passing [GitHub Actions run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47340106964) and its APK artifact. Mention that `gradlew clean` was run before the code was pushed, so compiled output is not committed.
+Explain that CI builds and tests Android, analyzes/tests/builds Flutter, and compiles/tests the backend. Point to the passing [GitHub Actions run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47352555763) and its Android and Flutter APK artifacts. Mention that `gradlew clean` was run before the code was pushed, so compiled output is not committed.
 
 **Question to prepare for:** Why is `build/` absent from GitHub? Gradle can regenerate it; keeping generated outputs out of source control makes the repository smaller and the build reproducible.
 
