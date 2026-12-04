@@ -12,9 +12,12 @@ A small Flutter companion project for the native Expense Tracker Android app. It
 From this directory:
 
 ```sh
+flutter create --platforms=android --project-name expense_tracker_companion .
 flutter pub get
 flutter run
 ```
+
+The Phase 2 GitHub Actions workflow generates the Android platform files, builds a debug APK, and uploads it as the `expense-tracker-flutter-companion-apk` artifact. If you do not want to install Flutter locally, download that artifact from the latest successful Phase 2 validation run, then install it beside the Expense Tracker APK on your Android device.
 
 Enter a title, amount, category, and optional note, then tap **Review in Expense Tracker**. The companion does not write directly to Room and does not share the Android app's private database.
 
