@@ -23,9 +23,10 @@ jobs:
       - name: Install Android SDK packages
         run: |
           test -n "$ANDROID_HOME"
-          command -v sdkmanager
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: Run tests and build APK
         run: ./gradlew --no-daemon --max-workers=2 testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
