@@ -208,6 +208,8 @@ def request_gemini(message: str, currency: str) -> dict[str, object]:
                 if attempt + 1 < GEMINI_RETRIES:
                     time.sleep(min(8.0, 1.0 * 2 ** attempt))  # 1s, 2s, 4s...
             except (URLError, TimeoutError, json.JSONDecodeError) as error:
+                # Log the real cause (no API key or user text) so Railway logs show what failed.
+                print(f"Gemini {model} request failed: {type(error).__name__}: {error}")
                 raise RuntimeError("Could not reach Gemini. Check the backend internet connection and API key.") from error
         if interaction is not None:
             break
