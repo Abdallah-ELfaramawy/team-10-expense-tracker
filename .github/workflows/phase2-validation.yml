@@ -53,6 +53,10 @@ jobs:
           cache: true
       - name: Generate Android platform project
         run: flutter create --platforms=android --project-name expense_tracker_companion .
+      - name: Match Kotlin plugin to Android dependencies
+        run: |
+          sed -i '/org.jetbrains.kotlin.android/s/version "[^"]*"/version "1.9.24"/' android/settings.gradle
+          grep 'org.jetbrains.kotlin.android.*version "1.9.24"' android/settings.gradle
       - name: Resolve Flutter packages
         run: flutter pub get
       - name: Analyze Flutter source
