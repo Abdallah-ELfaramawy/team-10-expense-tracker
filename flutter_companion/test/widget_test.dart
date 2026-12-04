@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TextField;
+import 'package:flutter/material.dart' show Scrollable, TextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expense_tracker_companion/main.dart';
 
@@ -25,7 +25,11 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), '120.5');
     await tester.enterText(find.byType(TextField).at(2), 'Team meal');
     final handoffButton = find.text('Review in Expense Tracker');
-    await tester.ensureVisible(handoffButton);
+    await tester.scrollUntilVisible(
+      handoffButton,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(handoffButton);
     await tester.pumpAndSettle();
 
