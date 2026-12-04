@@ -105,23 +105,7 @@ jobs:
             adb shell am start -W -a android.intent.action.VIEW -d 'expensetracker://expense/new?title=CI%20Lunch&amount=42&category=Food&note=Emulator%20handoff'
             adb shell uiautomator dump /sdcard/expense-tracker-window.xml
             adb pull /sdcard/expense-tracker-window.xml "$RUNNER_TEMP/expense-tracker-window.xml"
-            python - <<'PY'
-            import xml.etree.ElementTree as ET
-            from pathlib import Path
-
-            root = ET.parse(Path(__import__("os").environ["RUNNER_TEMP"]) / "expense-tracker-window.xml").getroot()
-            visible = {
-                value
-                for node in root.iter("node")
-                for value in (node.attrib.get("text", ""), node.attrib.get("content-desc", ""))
-                if value
-            }
-            expected = {"Add expense", "CI Lunch", "42.0", "Food", "Emulator handoff", "Save"}
-            print("Visible Android UI values:", sorted(visible))
-            missing = expected - visible
-            if missing:
-                raise SystemExit(f"Deep link did not prefill/confirm all expected fields: {sorted(missing)}")
-            PY
+            python -c 'import os, xml.etree.ElementTree as ET; from pathlib import Path; root=ET.parse(Path(os.environ["RUNNER_TEMP"])/"expense-tracker-window.xml").getroot(); visible={v for n in root.iter("node") for v in (n.attrib.get("text",""),n.attrib.get("content-desc","")) if v}; expected={"Add expense","CI Lunch","42.0","Food","Emulator handoff","Save"}; print("Visible Android UI values:",sorted(visible)); missing=expected-visible; assert not missing, f"Missing visible UI values: {sorted(missing)}"'
 
   agent-backend:
     name: AI backend validation
