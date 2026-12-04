@@ -74,7 +74,20 @@ jobs:
       - name: Run Flutter widget tests
         run: flutter test
       - name: Build Flutter companion APK
-        run: flutter build apk --debug
+        run: |
+          if flutter build apk --debug > flutter-build-report.txt 2>&1; then
+            build_status=0
+          else
+            build_status=$?
+          fi
+          cat flutter-build-report.txt
+          {
+            echo "### Flutter APK build (exit code: ${build_status})"
+            echo '```text'
+            cat flutter-build-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$build_status"
       - uses: actions/upload-artifact@v7
         with:
           name: expense-tracker-flutter-companion-apk
@@ -84,6 +97,12 @@ jobs:
         with:
           name: flutter-analysis-report
           path: flutter_companion/flutter-analysis-report.txt
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: flutter-build-report
+          path: flutter_companion/flutter-build-report.txt
           if-no-files-found: ignore
 
   agent-backend:
