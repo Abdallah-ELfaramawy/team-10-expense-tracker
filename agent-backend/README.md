@@ -2,17 +2,21 @@
 
 A small local development service that uses Gemini function calling to prepare one expense draft. It uses Python's standard library only: no `pip install` or extra Python packages are needed. The backend never connects to Room and never saves an expense. Android validates the response and asks the user to review and confirm it before the local save.
 
+## Age and account restriction
+
+The Gemini API requires its users to be 18 or older and does not allow use as part of an API client directed to or likely to be accessed by people under 18. This project is being prepared for an adult-only audience. A developer under 18 must not create/use Gemini credentials or send live requests. Live demonstrations require an adult course supervisor to operate an institution-authorized backend for adult users, subject to the institution's approval. Never share that operator's key with students or put it in either mobile app. See [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms).
+
 ## Run locally
 
 1. Install/use Python 3.11 or later.
-2. Copy `.env.example` to `.env` in this directory and add your Gemini API key. Keep `.env` private; Git ignores it.
+2. For non-AI endpoint checks, no key is needed. Live Gemini use is unavailable to under-18 developers; only an adult course supervisor may configure the backend after approving the terms and adult-only audience. If you are under 18, do not create, use, or request their credentials, and do not trigger live Gemini requests.
 3. In PowerShell, from this `agent-backend` directory, start the service:
 
    ```powershell
    python .\app\main.py
    ```
 
-4. Check `http://localhost:8000/health`. It should return `{"status":"ok","service":"expense-tracker-agent"}`.
+4. Check `http://localhost:8000/health`. It should return `{"status":"ok","service":"expense-tracker-agent"}`. Without an approved adult-operated provider configuration, the AI route returns `503` by design.
 5. Build/run Android on the same computer's emulator. The default Android endpoint `http://10.0.2.2:8000` reaches the host computer from the Android emulator.
 
 Run the backend's dependency-free unit tests from this directory with `python -m unittest discover -s tests -v`.

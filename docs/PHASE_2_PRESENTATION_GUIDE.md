@@ -18,17 +18,17 @@ Explain how the user opens the assistant, gives consent before sending a prompt,
 
 ### Speaker 2 — Gemini function call and backend boundary
 
-**Files:** `agent-backend/app/main.py`, `agent-backend/README.md`, `.env.example`.
+**Files:** `agent-backend/app/main.py`, `agent-backend/README.md`, `agent-backend/.env.example`.
 
-Explain the `propose_expense` function schema, the allow-listed categories and field validation, and why the backend returns a proposal instead of storing anything. The Gemini key belongs in the backend's ignored `.env` file, never in the APK or GitHub.
+Explain the `propose_expense` function schema, the allow-listed categories and field validation, and why the backend returns a proposal instead of storing anything. Gemini use is restricted to 18+ API users and adult-audience clients. Only an adult course supervisor may operate an approved live endpoint for adult users; a student under 18 must not create/use credentials or trigger live requests. Keys never belong in the APK or GitHub.
 
 **Question to prepare for:** Why does the model not write to Room? The backend is separate from the Android database, and requiring the user's confirmation prevents an incorrect model response from becoming a saved record.
 
 ### Speaker 3 — Flutter companion
 
-**Files:** `flutter_companion/lib/main.dart`, `flutter_companion/pubspec.yaml`, `flutter_companion/README.md`.
+**Files:** `flutter_companion/lib/main.dart`, `flutter_companion/lib/expense_draft_uri.dart`, `flutter_companion/test/expense_draft_uri_test.dart`, `flutter_companion/pubspec.yaml`, `flutter_companion/README.md`.
 
-Show the draft form and explain how `url_launcher` opens `expensetracker://expense/new` with encoded title, amount, category, and note values. Flutter does not read or write Android's private Room database.
+Show the draft form and explain how `url_launcher` opens `expensetracker://expense/new` with encoded title, amount, category, and note values. `buildExpenseDraftUri` validates and constructs that contract; three Dart tests cover encoding, the optional note, and invalid values. Flutter does not read or write Android's private Room database.
 
 **Question to prepare for:** Why use a deep link instead of sharing the database? Android app storage is private; the deep link is a small handoff contract and Android validates the received fields.
 
@@ -54,7 +54,7 @@ Describe the JUnit tests for URI parsing, shared draft validation, and the DAO b
 
 **Files:** `.github/workflows/phase2-validation.yml`, `docs/PHASE_2_MDD.md`, this guide.
 
-Explain that CI builds and tests Android, analyzes/tests Flutter, and compiles/tests the backend. Point to the passing [GitHub Actions run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47340106964) and its APK artifact. Mention that `gradlew clean` was run before the code was pushed, so compiled output is not committed.
+Explain that CI builds and tests Android, analyzes/tests/builds Flutter, and compiles/tests the backend. Point to the passing [GitHub Actions run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47358030937) and its Android and Flutter APK artifacts. Mention that `gradlew clean` was run before the code was pushed, so compiled output is not committed.
 
 **Question to prepare for:** Why is `build/` absent from GitHub? Gradle can regenerate it; keeping generated outputs out of source control makes the repository smaller and the build reproducible.
 

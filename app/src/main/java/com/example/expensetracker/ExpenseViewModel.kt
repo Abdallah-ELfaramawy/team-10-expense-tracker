@@ -21,7 +21,7 @@ import java.util.Calendar
 class ExpenseViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = AppDatabase.get(app).expenseDao()
     private val saveExpenseDraft = SaveExpenseDraft(dao)
-    private val assistantClient = ExpenseAssistantClient(BuildConfig.AGENT_API_BASE_URL)
+    private val assistantClient = ExpenseAssistantClient(BuildConfig.AGENT_API_BASE_URL, BuildConfig.AGENT_API_TOKEN)
     private val store = SettingsStore(app)
 
     private fun <T> Flow<T>.asState(initial: T): StateFlow<T> =

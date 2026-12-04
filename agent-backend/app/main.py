@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import math
 import os
+import sys
+import threading
+import time
+from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -35,6 +40,39 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 CATEGORIES = {"Food", "Transport", "Bills", "Shopping", "Health", "Other"}
 CURRENCIES = {"EGP", "USD", "EUR", "SAR"}
 MAX_BODY_BYTES = 12_000
+
+# Deployment protections. The app sends APP_TOKEN in the X-App-Token header.
+APP_TOKEN = os.getenv("APP_TOKEN", "").strip()
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "10"))
+DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "500"))
+TRUST_PROXY = os.getenv("TRUST_PROXY", "0") == "1"
+
+_limit_lock = threading.Lock()
+_recent: dict[str, deque] = defaultdict(deque)
+_daily = {"day": "", "count": 0}
+
+
+def allow_request(client_id: str, now: float | None = None) -> bool:
+    """Per-client sliding-minute limit plus a global daily cap that protects the API quota."""
+    now = time.time() if now is None else now
+    today = time.strftime("%Y-%m-%d", time.gmtime(now))
+    with _limit_lock:
+        if _daily["day"] != today:
+            _daily["day"], _daily["count"] = today, 0
+        if _daily["count"] >= DAILY_LIMIT:
+            return False
+        window = _recent[client_id]
+        while window and now - window[0] > 60:
+            window.popleft()
+        if len(window) >= RATE_LIMIT_PER_MINUTE:
+            return False
+        window.append(now)
+        _daily["count"] += 1
+        return True
+
+
+def token_ok(supplied: str) -> bool:
+    return bool(APP_TOKEN) and hmac.compare_digest(supplied.encode("utf-8"), APP_TOKEN.encode("utf-8"))
 
 SYSTEM_GUIDANCE = """You are an expense-entry assistant. Prepare at most one expense draft from the user's request.
 Use only these categories: Food, Transport, Bills, Shopping, Health, Other. The selected display currency is provided; do not convert values.
@@ -182,6 +220,16 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
         if self.path != "/v1/expense-assistant":
             self.send_json(404, {"detail": "Not found."})
             return
+        if APP_TOKEN and not token_ok(self.headers.get("X-App-Token", "")):
+            self.send_json(401, {"detail": "Unauthorized."})
+            return
+        client_id = self.client_address[0]
+        if TRUST_PROXY:
+            forwarded = self.headers.get("X-Forwarded-For", "")
+            client_id = forwarded.split(",")[0].strip() or client_id
+        if not allow_request(client_id):
+            self.send_json(429, {"detail": "Too many requests. Please try again later."})
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > MAX_BODY_BYTES:
@@ -204,6 +252,8 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if HOST not in ("127.0.0.1", "localhost") and not APP_TOKEN:
+        sys.exit("Refusing to listen on a public interface without APP_TOKEN set.")
     server = ThreadingHTTPServer((HOST, PORT), AgentRequestHandler)
     print(f"Expense Tracker AI backend listening at http://{HOST}:{PORT}")
     print("Set GEMINI_API_KEY in this terminal before launch; keep it out of source control.")

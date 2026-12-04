@@ -2,10 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'expense_draft_uri.dart';
+
 void main() => runApp(const ExpenseCompanionApp());
 
+typedef ExpenseUriLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _launchExternally(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
 class ExpenseCompanionApp extends StatelessWidget {
-  const ExpenseCompanionApp({super.key});
+  const ExpenseCompanionApp({super.key, this.onLaunch});
+
+  final ExpenseUriLauncher? onLaunch;
 
   @override
   Widget build(BuildContext context) {
@@ -18,13 +27,15 @@ class ExpenseCompanionApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF4F8F6),
       ),
-      home: const CompanionHome(),
+      home: CompanionHome(onLaunch: onLaunch),
     );
   }
 }
 
 class CompanionHome extends StatefulWidget {
-  const CompanionHome({super.key});
+  const CompanionHome({super.key, this.onLaunch});
+
+  final ExpenseUriLauncher? onLaunch;
 
   @override
   State<CompanionHome> createState() => _CompanionHomeState();
@@ -34,17 +45,8 @@ class _CompanionHomeState extends State<CompanionHome> {
   final _title = TextEditingController();
   final _amount = TextEditingController();
   final _note = TextEditingController();
-  String _category = 'Food';
+  String _category = expenseCategories.first;
   bool _opening = false;
-
-  static const _categories = [
-    'Food',
-    'Transport',
-    'Bills',
-    'Shopping',
-    'Health',
-    'Other',
-  ];
 
   @override
   void dispose() {
@@ -63,20 +65,15 @@ class _CompanionHomeState extends State<CompanionHome> {
     }
 
     setState(() => _opening = true);
-    final uri = Uri(
-      scheme: 'expensetracker',
-      host: 'expense',
-      path: '/new',
-      queryParameters: {
-        'title': title,
-        'amount': amount.toString(),
-        'category': _category,
-        if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
-      },
+    final uri = buildExpenseDraftUri(
+      title: title,
+      amount: amount,
+      category: _category,
+      note: _note.text,
     );
 
     try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final opened = await (widget.onLaunch ?? _launchExternally)(uri);
       if (!opened && mounted) _showMessage('Expense Tracker could not be opened. Is it installed?');
     } on PlatformException {
       if (mounted) _showMessage('Could not open Expense Tracker on this device.');
@@ -138,8 +135,8 @@ class _CompanionHomeState extends State<CompanionHome> {
           DropdownButtonFormField<String>(
             value: _category,
             decoration: const InputDecoration(labelText: 'Category', prefixIcon: Icon(Icons.category_outlined), border: OutlineInputBorder()),
-            items: _categories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
-            onChanged: (value) => setState(() => _category = value ?? _categories.first),
+            items: expenseCategories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
+            onChanged: (value) => setState(() => _category = value ?? expenseCategories.first),
           ),
           const SizedBox(height: 18),
           TextField(

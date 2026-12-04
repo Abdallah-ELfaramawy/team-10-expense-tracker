@@ -13,7 +13,7 @@ data class ExpenseAssistantResponse(
     val message: String
 )
 
-class ExpenseAssistantClient(private val baseUrl: String) {
+class ExpenseAssistantClient(private val baseUrl: String, private val appToken: String = "") {
     suspend fun propose(message: String, currency: String): ExpenseAssistantResponse = withContext(Dispatchers.IO) {
         require(message.isNotBlank() && message.length <= 1_000) { "Enter a request up to 1,000 characters." }
 
@@ -23,6 +23,7 @@ class ExpenseAssistantClient(private val baseUrl: String) {
             readTimeout = 30_000
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            if (appToken.isNotBlank()) setRequestProperty("X-App-Token", appToken)
         }
 
         try {
