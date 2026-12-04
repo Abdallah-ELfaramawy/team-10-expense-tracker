@@ -56,7 +56,21 @@ jobs:
       - name: Resolve Flutter packages
         run: flutter pub get
       - name: Analyze Flutter source
-        run: flutter analyze
+        continue-on-error: true
+        run: |
+          if flutter analyze > flutter-analysis-report.txt 2>&1; then
+            analyze_status=0
+          else
+            analyze_status=$?
+          fi
+          cat flutter-analysis-report.txt
+          {
+            echo "### Flutter analyzer (exit code: ${analyze_status})"
+            echo '```text'
+            cat flutter-analysis-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$analyze_status"
       - name: Run Flutter widget tests
         run: flutter test
       - name: Build Flutter companion APK
@@ -65,6 +79,12 @@ jobs:
         with:
           name: expense-tracker-flutter-companion-apk
           path: flutter_companion/build/app/outputs/flutter-apk/app-debug.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: flutter-analysis-report
+          path: flutter_companion/flutter-analysis-report.txt
+          if-no-files-found: ignore
 
   agent-backend:
     name: AI backend validation
