@@ -60,53 +60,15 @@ jobs:
       - name: Resolve Flutter packages
         run: flutter pub get
       - name: Analyze Flutter source
-        run: |
-          if flutter analyze > flutter-analysis-report.txt 2>&1; then
-            analyze_status=0
-          else
-            analyze_status=$?
-          fi
-          cat flutter-analysis-report.txt
-          {
-            echo "### Flutter analyzer (exit code: ${analyze_status})"
-            echo '```text'
-            cat flutter-analysis-report.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit "$analyze_status"
+        run: flutter analyze
       - name: Run Flutter widget tests
         run: flutter test
       - name: Build Flutter companion APK
-        run: |
-          if flutter build apk --debug > flutter-build-report.txt 2>&1; then
-            build_status=0
-          else
-            build_status=$?
-          fi
-          cat flutter-build-report.txt
-          {
-            echo "### Flutter APK build (exit code: ${build_status})"
-            echo '```text'
-            cat flutter-build-report.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit "$build_status"
+        run: flutter build apk --debug
       - uses: actions/upload-artifact@v7
         with:
           name: expense-tracker-flutter-companion-apk
           path: flutter_companion/build/app/outputs/flutter-apk/app-debug.apk
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: flutter-analysis-report
-          path: flutter_companion/flutter-analysis-report.txt
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: flutter-build-report
-          path: flutter_companion/flutter-build-report.txt
-          if-no-files-found: ignore
 
   agent-backend:
     name: AI backend validation
