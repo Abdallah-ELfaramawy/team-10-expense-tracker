@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Scrollable, TextField;
+import 'package:flutter/material.dart' show Size, TextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expense_tracker_companion/main.dart';
 
@@ -13,6 +13,11 @@ void main() {
   });
 
   testWidgets('button opens the validated draft URI with entered fields', (tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     Uri? launchedUri;
     await tester.pumpWidget(ExpenseCompanionApp(
       onLaunch: (uri) async {
@@ -25,11 +30,6 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), '120.5');
     await tester.enterText(find.byType(TextField).at(2), 'Team meal');
     final handoffButton = find.text('Review in Expense Tracker');
-    await tester.scrollUntilVisible(
-      handoffButton,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
     await tester.tap(handoffButton);
     await tester.pumpAndSettle();
 
