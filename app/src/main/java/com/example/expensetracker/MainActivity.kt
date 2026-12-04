@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.AlertDialog
@@ -52,24 +53,49 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.expensetracker.data.ExpenseDraft
+import com.example.expensetracker.data.ExpenseDraftParser
 import com.example.expensetracker.data.currencies
 import com.example.expensetracker.data.categories
 import com.example.expensetracker.ui.ExpenseDialog
+import com.example.expensetracker.ui.ExpenseAssistantDialog
 import com.example.expensetracker.ui.ExpenseTheme
 import com.example.expensetracker.ui.formatDate
 import com.example.expensetracker.ui.formatMoney
 import com.example.expensetracker.ui.shareText
 
 class MainActivity : ComponentActivity() {
+    private val incomingDraft = MutableStateFlow<ExpenseDraft?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ExpenseTheme { HomeScreen() } }
+        incomingDraft.value = ExpenseDraftParser.parse(intent?.dataString)
+        setContent {
+            val draft by incomingDraft.collectAsStateWithLifecycle()
+            ExpenseTheme {
+                HomeScreen(
+                    initialDraft = draft,
+                    onDraftHandled = { incomingDraft.value = null }
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        incomingDraft.value = ExpenseDraftParser.parse(intent.dataString)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(vm: ExpenseViewModel = viewModel()) {
+fun HomeScreen(
+    initialDraft: ExpenseDraft? = null,
+    onDraftHandled: () -> Unit = {},
+    vm: ExpenseViewModel = viewModel()
+) {
     val context = LocalContext.current
     val expenses by vm.expenses.collectAsStateWithLifecycle()
     val total by vm.total.collectAsStateWithLifecycle()
@@ -79,7 +105,9 @@ fun HomeScreen(vm: ExpenseViewModel = viewModel()) {
     val monthlyBudget by vm.monthlyBudget.collectAsStateWithLifecycle()
     val currency by vm.currency.collectAsStateWithLifecycle()
 
-    var showAdd by remember { mutableStateOf(false) }
+    var showAdd by remember(initialDraft) { mutableStateOf(initialDraft != null) }
+    var showAssistant by remember { mutableStateOf(false) }
+    var assistantDraft by remember { mutableStateOf<ExpenseDraft?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var showBudgetEditor by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf("All") }
@@ -90,6 +118,9 @@ fun HomeScreen(vm: ExpenseViewModel = viewModel()) {
             TopAppBar(
                 title = { Text("Expense Tracker") },
                 actions = {
+                    IconButton(onClick = { showAssistant = true }) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = "Expense assistant")
+                    }
                     IconButton(onClick = {
                         val summary = buildString {
                             appendLine("My expenses summary")
@@ -163,8 +194,34 @@ fun HomeScreen(vm: ExpenseViewModel = viewModel()) {
     if (showAdd) {
         ExpenseDialog(
             existing = null,
-            onDismiss = { showAdd = false },
-            onSave = { vm.save(it); showAdd = false }
+            initialDraft = assistantDraft ?: initialDraft,
+            onDismiss = {
+                showAdd = false
+                if (initialDraft != null) onDraftHandled()
+                assistantDraft = null
+            },
+            onSave = {
+                if (initialDraft != null || assistantDraft != null) {
+                    vm.saveDraft(ExpenseDraft(it.title, it.amount, it.category, it.note))
+                    if (initialDraft != null) onDraftHandled()
+                    assistantDraft = null
+                } else {
+                    vm.save(it)
+                }
+                showAdd = false
+            }
+        )
+    }
+
+    if (showAssistant) {
+        ExpenseAssistantDialog(
+            onDismiss = { showAssistant = false },
+            onGenerate = { prompt -> vm.proposeExpenseDraft(prompt, currency) },
+            onDraftReady = { response ->
+                assistantDraft = response.draft
+                showAssistant = false
+                showAdd = true
+            }
         )
     }
 

@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.expensetracker.data.Expense
+import com.example.expensetracker.data.ExpenseDraft
 import com.example.expensetracker.data.categories
 
 
@@ -28,17 +29,18 @@ import com.example.expensetracker.data.categories
 @Composable
 fun ExpenseDialog(
     existing: Expense?,
+    initialDraft: ExpenseDraft? = null,
     onDismiss: () -> Unit,
     onSave: (Expense) -> Unit
 ) {
-    var title by remember { mutableStateOf(existing?.title ?: "") }
-    var amount by remember { mutableStateOf(existing?.amount?.toString() ?: "") }
-    var category by remember { mutableStateOf(existing?.category ?: categories.first()) }
-    var note by remember { mutableStateOf(existing?.note ?: "") }
+    var title by remember(existing, initialDraft) { mutableStateOf(existing?.title ?: initialDraft?.title ?: "") }
+    var amount by remember(existing, initialDraft) { mutableStateOf(existing?.amount?.toString() ?: initialDraft?.amount?.toString() ?: "") }
+    var category by remember(existing, initialDraft) { mutableStateOf(existing?.category ?: initialDraft?.category ?: categories.first()) }
+    var note by remember(existing, initialDraft) { mutableStateOf(existing?.note ?: initialDraft?.note ?: "") }
     var menuOpen by remember { mutableStateOf(false) }
 
     val parsedAmount = amount.toDoubleOrNull()
-    val isValid = title.isNotBlank() && parsedAmount != null && parsedAmount > 0
+    val isValid = title.isNotBlank() && parsedAmount != null && parsedAmount.isFinite() && parsedAmount > 0
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -58,7 +60,7 @@ fun ExpenseDialog(
                     label = { Text("Amount") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = amount.isNotEmpty() && parsedAmount == null,
+                    isError = amount.isNotEmpty() && (parsedAmount == null || !parsedAmount.isFinite() || parsedAmount <= 0),
                     modifier = Modifier.fillMaxWidth()
                 )
                 ExposedDropdownMenuBox(
