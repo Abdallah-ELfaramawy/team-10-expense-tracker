@@ -54,7 +54,7 @@ Describe the JUnit tests for URI parsing, shared draft validation, and the DAO b
 
 **Files:** `.github/workflows/phase2-validation.yml`, `docs/PHASE_2_MDD.md`, this guide.
 
-Explain that CI builds and tests Android, analyzes/tests/builds Flutter, and compiles/tests the backend. Point to the passing [GitHub Actions run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47358030937) and its Android and Flutter APK artifacts. Mention that `gradlew clean` was run before the code was pushed, so compiled output is not committed.
+Explain that CI builds/tests Android, analyzes/tests/builds Flutter, tests the backend, and opens the Android confirmation form in an AOSP emulator. Point to the passing [GitHub Actions run #24](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47373497965) and its Android and Flutter APK artifacts. Mention that `gradlew clean` was run before the code was pushed, so compiled output is not committed.
 
 **Question to prepare for:** Why is `build/` absent from GitHub? Gradle can regenerate it; keeping generated outputs out of source control makes the repository smaller and the build reproducible.
 
@@ -63,7 +63,7 @@ Explain that CI builds and tests Android, analyzes/tests/builds Flutter, and com
 - **What makes the assistant agentic?** The language model can choose the typed `propose_expense` function based on a user's request. The app validates the result and lets the user approve it; it is a human-reviewed agent, not an autonomous writer.
 - **What is sent to Gemini?** Only the text the user enters and the selected currency. The local expense database is not uploaded. A request is sent only after the user checks the consent box.
 - **Does the whole app need the internet?** No. Existing manual expense tracking and local Room storage work offline. AI generation needs the backend and internet; the Flutter companion needs the Android app installed for handoff.
-- **What remains to demonstrate?** Run a real Gemini call with a server-side key and show Flutter-to-Android handoff on a device or emulator. Do not describe either as a live-tested result until the team performs that demo.
+- **What remains to demonstrate?** On a physical phone, install both APKs, send a draft from Flutter, review it in Android, tap Save, and confirm it appears in the expense list. The emulator smoke already verifies the link opens the confirmation form. Live Gemini remains unverified and must only be operated by an adult supervisor for an approved adult-only audience; do not claim a live call was tested.
 - **What did each student contribute?** Each student should identify their own code/docs, name the commit or pull request they authored, explain one decision, and describe one challenge and its resolution. GitHub commit history is the evidence; do not invent meeting attendance or authorship.
 
 ## Personal reflection prompt

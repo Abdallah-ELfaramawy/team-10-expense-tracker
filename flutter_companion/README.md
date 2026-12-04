@@ -21,6 +21,13 @@ The Phase 2 GitHub Actions workflow generates the Android platform files, builds
 
 Enter a title, amount, category, and optional note, then tap **Review in Expense Tracker**. The companion does not write directly to Room and does not share the Android app's private database.
 
+## Install both apps on a phone without building locally
+
+1. Open the [Phase 2 GitHub Actions runs](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/workflows/phase2-validation.yml) and select the latest successful run.
+2. Download the `expense-tracker-debug-apk` and `expense-tracker-flutter-companion-apk` artifacts. Each download is a ZIP file; extract `ExpenseTracker-debug.apk` and `app-debug.apk` on the computer.
+3. Copy both APKs to the phone (for example, over USB). Install `ExpenseTracker-debug.apk` first, then `app-debug.apk`. If Android blocks installation, allow the Files app to install unknown apps for this step.
+4. Open **Expense Companion**, enter a sample expense, and tap **Review in Expense Tracker**. Confirm the draft is shown in Android, tap **Save**, and check that it appears in the expense list.
+
 ## Interoperability contract
 
 ```text

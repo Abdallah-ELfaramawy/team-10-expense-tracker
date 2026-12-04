@@ -1,6 +1,6 @@
 # Expense Tracker - Phase 2 Mobile Design Document
 
-**Status:** Android, Flutter, and backend implementation checks pass in GitHub Actions run [#17](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47358030937). The workflow publishes both APKs. Flutter's three deep-link contract tests and one widget test pass in CI. Live Gemini remains unverified: its API requires the API user to be 18+ and disallows API clients likely to be used by under-18s. Flutter-to-Android handoff still needs a device/emulator demonstration. Individual contribution evidence and reflections must be supplied by the students themselves.
+**Status:** Android, Flutter, backend, and AOSP emulator checks pass in GitHub Actions run [#24](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47373497965). The workflow publishes both APKs. CI verifies Android draft parsing, Flutter URI construction and button behavior, and that Android opens the confirmation form from the deep link. Live Gemini remains unverified; its API requires an 18+ API user and disallows API clients likely to be accessed by under-18s. A human still needs to review and save the received draft on a physical phone. Individual contribution evidence and reflections must be supplied by the students themselves.
 **Document purpose:** Plan work against the Phase 2 grading rubric and provide an implementation and review checklist.
 **MDD interpretation:** This document uses MDD to mean *Mobile Design Document*.
 
@@ -22,7 +22,7 @@ The current repository contains a native Android app with:
 - Expense summaries, categories, monthly budget UI, and a small XML budget meter embedded in Compose.
 - Android Intents for opening expense details, sharing text, and launching an ATM map search.
 
-Phase 2 additions include a standalone Flutter draft companion, an Android deep-link receiver with validation and a confirmation form, an AI assistant UI/client, a Gemini function-calling backend implemented with Python's standard library, Android JUnit/Mockito unit tests, backend unit tests, three Flutter deep-link contract tests, and one Flutter widget test. GitHub Actions run [#17](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47358030937) passes all three jobs and publishes both native Android and Flutter companion debug APKs. There are no instrumented Espresso tests. No live Gemini call has been verified; its API has age and audience restrictions. A physical-device cross-app handoff has not yet been demonstrated; this environment has no Flutter SDK, Android emulator, or connected device.
+Phase 2 additions include a standalone Flutter draft companion, an Android deep-link receiver with validation and a confirmation form, an AI assistant UI/client, a Gemini function-calling backend implemented with Python's standard library, Android JUnit/Mockito unit tests, backend unit tests, three Flutter deep-link contract tests, and two Flutter widget tests. GitHub Actions run [#24](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47373497965) passes Android, Flutter, backend, and AOSP emulator jobs and publishes both debug APKs. The emulator smoke verifies that the deep link opens Android's confirmation form; it does not confirm a save to Room. There are no instrumented Espresso tests. No live Gemini call or physical-device save has been verified. This workstation has no local Flutter SDK, Android emulator, or connected device.
 
 ## 3. Rubric-to-deliverable mapping
 
@@ -38,11 +38,11 @@ Phase 2 additions include a standalone Flutter draft companion, an Android deep-
 
 | Area | Status | Remaining work |
 |---|---|---|
-| Flutter-to-Android draft | Flutter analysis, three URI contract tests, one widget test, and companion APK build pass in CI; Android receiver builds | Install both APKs and verify cross-app launch and confirmed save on a device/emulator. |
+| Flutter-to-Android draft | Flutter analysis, three URI contract tests, two widget tests, Android parser tests, and companion APK build pass in CI; AOSP emulator opens Android confirmation form | On a physical phone, verify the values, tap Save, and confirm the item appears in the Room-backed list. |
 | Android draft validation/confirmation | Implemented and Android build passes | Manually exercise accepted and rejected URIs on a device/emulator. |
 | AI assistant flow | Compose UI, Android client, allow-listed function schema, and standard-library Python backend implemented | Adult course supervisor must approve terms/audience and operate live Gemini for adult users; no under-18 developer should create/use API credentials or trigger live requests. |
 | JUnit/Mockito | Nine tests pass locally and in CI across URI parsing, shared draft validation, and DAO save/rejection behavior | Add further coverage for new domain behavior if the team expands scope. |
-| Automated CI | Android, Flutter (analysis, URI/widget tests, APK), and backend jobs all pass in [run #17](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47358030937) | Keep the workflow green as changes are submitted. |
+| Automated CI | Android, Flutter (analysis, URI/widget tests, APK), backend, and AOSP emulator handoff smoke all pass in [run #24](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47373497965) | Keep the workflow green as changes are submitted. |
 | Espresso | Not implemented | Optional/remaining, depending on time and emulator availability. |
 | Six-person contribution/presentation evidence | Not a code feature | Team must create individual commits and prepare each presentation. |
 

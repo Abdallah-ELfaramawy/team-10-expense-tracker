@@ -42,6 +42,7 @@ If the model needs more information, `draft` is `null` and `message` asks for cl
 ## Security and provider notes
 
 - The Gemini API key stays in the backend `.env`; never put it in Android, Flutter, an APK, or GitHub.
+- `APP_TOKEN` is currently compiled into Android as `BuildConfig.AGENT_API_TOKEN`. Anyone with the APK can extract it, so it is not a secret and does not secure a public backend. Do not rely on it for a public deployment; a real deployment needs an instructor-approved authentication and abuse-control design that does not embed shared credentials in the app.
 - The app sends only the text the user enters and the selected currency. It does not upload the expense database.
 - Gemini requests use `store=false`; this controls interaction storage, but it does not override the provider's API data-use terms. The current Gemini API free tier may use submitted content to improve Google products, so use synthetic demo entries unless your team has reviewed and accepted those terms.
-- This local backend has no user authentication or production rate limiting. Do not expose it to the public internet as-is.
+- The backend's simple per-client and daily limits are not production abuse protection, and it has no user authentication. Do not expose it to the public internet as-is.
