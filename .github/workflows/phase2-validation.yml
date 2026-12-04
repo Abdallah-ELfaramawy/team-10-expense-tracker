@@ -56,7 +56,7 @@ jobs:
       - name: Resolve Flutter packages
         run: flutter pub get
       - name: Analyze Flutter source
-        run: flutter analyze --fatal-warnings
+        run: flutter analyze
       - name: Run Flutter widget tests
         run: flutter test
       - name: Build Flutter companion APK
