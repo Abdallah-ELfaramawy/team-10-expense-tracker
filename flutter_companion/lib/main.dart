@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'expense_draft_uri.dart';
+
 void main() => runApp(const ExpenseCompanionApp());
 
 class ExpenseCompanionApp extends StatelessWidget {
@@ -34,17 +36,8 @@ class _CompanionHomeState extends State<CompanionHome> {
   final _title = TextEditingController();
   final _amount = TextEditingController();
   final _note = TextEditingController();
-  String _category = 'Food';
+  String _category = expenseCategories.first;
   bool _opening = false;
-
-  static const _categories = [
-    'Food',
-    'Transport',
-    'Bills',
-    'Shopping',
-    'Health',
-    'Other',
-  ];
 
   @override
   void dispose() {
@@ -63,16 +56,11 @@ class _CompanionHomeState extends State<CompanionHome> {
     }
 
     setState(() => _opening = true);
-    final uri = Uri(
-      scheme: 'expensetracker',
-      host: 'expense',
-      path: '/new',
-      queryParameters: {
-        'title': title,
-        'amount': amount.toString(),
-        'category': _category,
-        if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
-      },
+    final uri = buildExpenseDraftUri(
+      title: title,
+      amount: amount,
+      category: _category,
+      note: _note.text,
     );
 
     try {
@@ -138,8 +126,8 @@ class _CompanionHomeState extends State<CompanionHome> {
           DropdownButtonFormField<String>(
             value: _category,
             decoration: const InputDecoration(labelText: 'Category', prefixIcon: Icon(Icons.category_outlined), border: OutlineInputBorder()),
-            items: _categories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
-            onChanged: (value) => setState(() => _category = value ?? _categories.first),
+            items: expenseCategories.map((category) => DropdownMenuItem(value: category, child: Text(category))).toList(),
+            onChanged: (value) => setState(() => _category = value ?? expenseCategories.first),
           ),
           const SizedBox(height: 18),
           TextField(
