@@ -46,6 +46,8 @@ On first build, Gradle may download the Gradle distribution and Android dependen
 
 See [the detailed project documentation](docs/PROJECT_DOCUMENTATION.md) for the package map, data flow, and implementation notes. The PDF edition is [available under `docs/`](docs/expense-tracker-documentation-v2.pdf).
 The two-page abstract is available as [PDF](docs/abstract.pdf) and [LaTeX source](docs/abstract.tex); its ACM class file is included at `docs/acmart.cls`.
+The proposed [Phase 2 Mobile Design Document](docs/PHASE_2_MDD.md) maps the new rubric to a design, task split, and delivery checklist.
+Phase 2 implementation includes an Android draft receiver, the separate [Flutter companion](flutter_companion/README.md), and a development-only [AI backend](agent-backend/README.md). The AI service requires a provider API key configured on the backend; no key is stored in the Android or Flutter app.
 
 ## Course rubric references
 

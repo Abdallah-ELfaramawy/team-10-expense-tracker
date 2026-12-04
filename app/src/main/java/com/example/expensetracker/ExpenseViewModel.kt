@@ -5,6 +5,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.expensetracker.data.AppDatabase
 import com.example.expensetracker.data.Expense
+import com.example.expensetracker.data.ExpenseDraft
+import com.example.expensetracker.data.SaveExpenseDraft
+import com.example.expensetracker.agent.ExpenseAssistantClient
+import com.example.expensetracker.agent.ExpenseAssistantResponse
 import com.example.expensetracker.data.SettingsStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,6 +20,8 @@ import java.util.Calendar
 
 class ExpenseViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = AppDatabase.get(app).expenseDao()
+    private val saveExpenseDraft = SaveExpenseDraft(dao)
+    private val assistantClient = ExpenseAssistantClient(BuildConfig.AGENT_API_BASE_URL)
     private val store = SettingsStore(app)
 
     private fun <T> Flow<T>.asState(initial: T): StateFlow<T> =
@@ -46,7 +52,11 @@ class ExpenseViewModel(app: Application) : AndroidViewModel(app) {
     fun observe(id: Long) = dao.observeById(id)
 
     fun save(expense: Expense) = viewModelScope.launch { dao.upsert(expense) }
+    fun saveDraft(draft: ExpenseDraft) = viewModelScope.launch { saveExpenseDraft(draft) }
     fun delete(expense: Expense) = viewModelScope.launch { dao.delete(expense) }
     fun setCurrency(value: String) = viewModelScope.launch { store.setCurrency(value) }
     fun setMonthlyBudget(value: Double) = viewModelScope.launch { store.setMonthlyBudget(value) }
+
+    suspend fun proposeExpenseDraft(message: String, currency: String): ExpenseAssistantResponse =
+        assistantClient.propose(message, currency)
 }

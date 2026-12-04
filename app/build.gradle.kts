@@ -15,6 +15,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        val agentApiBaseUrl = providers.gradleProperty("agentApiBaseUrl").orElse("http://10.0.2.2:8000").get()
+        buildConfigField("String", "AGENT_API_BASE_URL", "\"$agentApiBaseUrl\"")
     }
     buildTypes {
         release { isMinifyEnabled = false }
@@ -24,7 +26,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 // Give the APK a recognizable filename when it is shared outside the app.
@@ -55,4 +60,7 @@ dependencies {
 
     // DataStore (persistence #2: user preferences)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.mockito:mockito-core:5.14.2")
 }
