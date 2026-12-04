@@ -60,7 +60,6 @@ jobs:
       - name: Resolve Flutter packages
         run: flutter pub get
       - name: Analyze Flutter source
-        continue-on-error: true
         run: |
           if flutter analyze > flutter-analysis-report.txt 2>&1; then
             analyze_status=0
