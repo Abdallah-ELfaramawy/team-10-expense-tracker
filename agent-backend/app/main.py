@@ -36,6 +36,11 @@ load_local_env()
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "8000"))
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+# Optional second model tried when the primary one stays overloaded (HTTP 503 etc.).
+FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "").strip()
+GEMINI_RETRIES = int(os.getenv("GEMINI_RETRIES", "3"))
+# Temporary Google-side errors worth retrying: rate limit, internal, overloaded, deadline.
+RETRYABLE_STATUS = {429, 500, 503, 504}
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 CATEGORIES = {"Food", "Transport", "Bills", "Shopping", "Health", "Other"}
 CURRENCIES = {"EGP", "USD", "EUR", "SAR"}
@@ -173,26 +178,43 @@ def request_gemini(message: str, currency: str) -> dict[str, object]:
     if not api_key:
         raise RuntimeError("The AI service has no GEMINI_API_KEY configured.")
 
-    body = {
-        "model": MODEL,
-        "input": f"Selected display currency: {currency}. User request: {message}",
-        "system_instruction": SYSTEM_GUIDANCE,
-        "tools": [PROPOSE_EXPENSE_TOOL],
-        "store": False,
-    }
-    request = Request(
-        GEMINI_URL,
-        data=json_bytes(body),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        method="POST",
-    )
-    try:
-        with urlopen(request, timeout=45) as response:
-            interaction = json.loads(response.read())
-    except HTTPError as error:
-        raise RuntimeError(f"Gemini API returned HTTP {error.code}.") from error
-    except (URLError, TimeoutError, json.JSONDecodeError) as error:
-        raise RuntimeError("Could not reach Gemini. Check the backend internet connection and API key.") from error
+    models = [MODEL] + ([FALLBACK_MODEL] if FALLBACK_MODEL and FALLBACK_MODEL != MODEL else [])
+    last_status = None
+    interaction = None
+    for model in models:
+        body = {
+            "model": model,
+            "input": f"Selected display currency: {currency}. User request: {message}",
+            "system_instruction": SYSTEM_GUIDANCE,
+            "tools": [PROPOSE_EXPENSE_TOOL],
+            "store": False,
+        }
+        for attempt in range(max(1, GEMINI_RETRIES)):
+            request = Request(
+                GEMINI_URL,
+                data=json_bytes(body),
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                method="POST",
+            )
+            try:
+                with urlopen(request, timeout=45) as response:
+                    interaction = json.loads(response.read())
+                break
+            except HTTPError as error:
+                last_status = error.code
+                if error.code not in RETRYABLE_STATUS:
+                    raise RuntimeError(f"Gemini API returned HTTP {error.code}.") from error
+                print(f"Gemini {model} returned HTTP {error.code} (attempt {attempt + 1}); retrying.")
+                if attempt + 1 < GEMINI_RETRIES:
+                    time.sleep(min(8.0, 1.0 * 2 ** attempt))  # 1s, 2s, 4s...
+            except (URLError, TimeoutError, json.JSONDecodeError) as error:
+                raise RuntimeError("Could not reach Gemini. Check the backend internet connection and API key.") from error
+        if interaction is not None:
+            break
+    if interaction is None:
+        raise RuntimeError(
+            f"Gemini is busy right now (HTTP {last_status}). Please try again in a minute."
+        )
     if not isinstance(interaction, dict):
         raise RuntimeError("Gemini returned an invalid response.")
     return parse_interaction(interaction)

@@ -20,7 +20,7 @@ class ExpenseAssistantClient(private val baseUrl: String, private val appToken: 
         val connection = (URL("${baseUrl.trimEnd('/')}/v1/expense-assistant").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 8_000
-            readTimeout = 30_000
+            readTimeout = 60_000 // backend may retry Gemini on 503 before answering
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
             if (appToken.isNotBlank()) setRequestProperty("X-App-Token", appToken)
