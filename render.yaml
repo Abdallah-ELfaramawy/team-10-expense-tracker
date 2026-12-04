@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: expense-tracker-agent
+    runtime: docker
+    rootDir: agent-backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false          # paste it in the Render dashboard, never in Git
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: APP_TOKEN
+        generateValue: true  # Render creates a random token; copy it into the Android build
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"

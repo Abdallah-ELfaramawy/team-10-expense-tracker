@@ -17,6 +17,8 @@ android {
         versionName = "1.0"
         val agentApiBaseUrl = providers.gradleProperty("agentApiBaseUrl").orElse("http://10.0.2.2:8000").get()
         buildConfigField("String", "AGENT_API_BASE_URL", "\"$agentApiBaseUrl\"")
+        val agentApiToken = providers.gradleProperty("agentApiToken").orElse("").get()
+        buildConfigField("String", "AGENT_API_TOKEN", "\"$agentApiToken\"")
     }
     buildTypes {
         release { isMinifyEnabled = false }

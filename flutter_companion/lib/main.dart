@@ -6,8 +6,15 @@ import 'expense_draft_uri.dart';
 
 void main() => runApp(const ExpenseCompanionApp());
 
+typedef ExpenseUriLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _launchExternally(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
 class ExpenseCompanionApp extends StatelessWidget {
-  const ExpenseCompanionApp({super.key});
+  const ExpenseCompanionApp({super.key, this.onLaunch});
+
+  final ExpenseUriLauncher? onLaunch;
 
   @override
   Widget build(BuildContext context) {
@@ -20,13 +27,15 @@ class ExpenseCompanionApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF4F8F6),
       ),
-      home: const CompanionHome(),
+      home: CompanionHome(onLaunch: onLaunch),
     );
   }
 }
 
 class CompanionHome extends StatefulWidget {
-  const CompanionHome({super.key});
+  const CompanionHome({super.key, this.onLaunch});
+
+  final ExpenseUriLauncher? onLaunch;
 
   @override
   State<CompanionHome> createState() => _CompanionHomeState();
@@ -64,7 +73,7 @@ class _CompanionHomeState extends State<CompanionHome> {
     );
 
     try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final opened = await (widget.onLaunch ?? _launchExternally)(uri);
       if (!opened && mounted) _showMessage('Expense Tracker could not be opened. Is it installed?');
     } on PlatformException {
       if (mounted) _showMessage('Could not open Expense Tracker on this device.');
