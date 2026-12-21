@@ -1,0 +1,68 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{Expense Tracker: A Native Android App with Jetpack Compose, Room, and Intents}
+
+\author{Abdallah Walid Sayed}
+\author{Ahmed Yehia Mohamed}
+\author{Abdelrahaman Mahmoud Hanfy}
+\author{Emam Mohamed Emam}
+\author{Eslam Sayed Morsy}
+\author{Ahmed Mahmoud Medhat}
+
+\begin{abstract}
+Many students and young professionals lose track of small daily purchases, which makes monthly budgeting difficult. This project presents Expense Tracker, a native Android application written in Kotlin that lets users record expenses, organize them by category, review spending summaries, and compare current-month spending with a personal budget. The interface is built primarily with Jetpack Compose. A small XML budget meter is embedded in Compose to demonstrate interoperability with the Android View system. Room stores expense records locally, while Preferences DataStore remembers the selected display currency and monthly budget. The app also uses Android Intents: an explicit Intent opens the details screen for a selected expense, and implicit Intents share expense information or request an ATM search from a compatible maps application. The app's core features work offline. This abstract describes the problem, the architecture, the Android concepts used, and an evaluation plan.
+\end{abstract}
+
+\keywords{Android, Kotlin, Jetpack Compose, XML, Room, DataStore, Intents, personal finance}
+
+\maketitle
+
+\section{Introduction}
+Small purchases are easy to forget, making it difficult to understand where money goes over a month. A mobile expense tracker can make recording a purchase convenient, but users also need a clear way to review spending and notice when it approaches a limit. This project focuses on that workflow without requiring an account or network connection for its core features.
+
+Expense Tracker is both a personal-finance tool and a mobile-computing project. It demonstrates a declarative Android interface, local relational persistence, saved preferences, lifecycle-aware state, and communication with other applications through Intents.
+
+\section{Features}
+The application supports the following functions.
+\begin{itemize}
+\item \textbf{Expense management.} Users can create, view, edit, and delete records. Each expense has a title, amount, category, date, and optional note. Validation prevents an empty title or a non-positive amount from being saved.
+\item \textbf{Summaries and categories.} The home screen shows total spending, category totals, and a visual breakdown for the current month. Category filters help users focus the expense list.
+\item \textbf{Monthly budget.} Users can set a monthly spending limit and see the amount spent, the remaining balance, or how much spending exceeds the limit.
+\item \textbf{Currency preference.} Users can choose EGP, USD, EUR, or SAR; the choice is remembered between launches. The preference changes the displayed currency label and formatting, but does not convert amounts using exchange rates.
+\item \textbf{Sharing and discovery.} Users can share an expense or spending summary and request an ATM search from an installed maps application.
+\end{itemize}
+
+\section{Architecture and Android Concepts}
+The app follows a simple MVVM structure with data flowing from the local storage layer through the ViewModel to the UI, as summarized in Table~\ref{tab:layers}.
+
+\begin{table}[t]
+\caption{Layers of the application}
+\label{tab:layers}
+\begin{tabular}{ll}
+\textbf{Layer} & \textbf{Responsibility} \\
+UI & Compose screens observe state and send user events. \\
+ViewModel & Holds UI state and derives spending summaries. \\
+Data & Room stores expenses; DataStore stores preferences. \\
+\end{tabular}
+\end{table}
+
+\paragraph{Jetpack Compose and XML.} Compose provides the primary interface, including the home and details screens, forms, filters, and summary cards. The monthly budget meter is defined in XML and hosted inside Compose with AndroidView. This demonstrates interoperability while keeping Compose as the UI core.
+
+\paragraph{Persistence.} Room stores expense records in a local database. DAO Flow queries observe all expenses and individual records. An Upsert operation supports both creating and editing an expense, while a delete operation removes it. Preferences DataStore stores the selected display currency and monthly budget as small key-value settings.
+
+\paragraph{State and Kotlin.} The ViewModel exposes observable values using StateFlow and performs database and preference updates in viewModelScope. Compose collects state so that totals and lists update after stored data changes. The implementation uses Kotlin data classes, immutable val properties where practical, lambdas for UI events, and extension helpers for formatting and Intent handling.
+
+\paragraph{Intents.} Selecting an expense opens its details screen with an explicit Intent carrying the expense identifier. Sharing text uses the implicit ACTION\_SEND action, while ATM discovery uses ACTION\_VIEW with a geo: URI. The app handles cases where no compatible application is installed.
+
+\section{Planned Evaluation}
+The main workflows can be evaluated on an emulator and a physical device: adding, editing, filtering, sharing, and deleting expenses; checking monthly summaries and the budget after records change; and restarting the app to confirm that expense and preference data persist. The layout should also be reviewed at different screen sizes. Intent behavior can be checked when compatible sharing and maps applications are installed. These checks are a plan for evaluation and do not claim a completed user study.
+
+\section{Conclusion}
+Expense Tracker combines a Compose-first interface with Room, DataStore, and Android Intents to support offline expense tracking. Category summaries and a monthly budget help users review spending, while the XML budget meter demonstrates how a traditional Android view can work within a Compose application. The project brings together common Android UI, persistence, state, and inter-application communication concepts in a compact application.
+
+\end{document}
