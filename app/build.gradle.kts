@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+}
+
+// Read agent URL/token from local.properties (git-ignored) so secrets stay out of Git.
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -15,6 +23,14 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        val agentApiBaseUrl = providers.gradleProperty("agentApiBaseUrl").orNull
+            ?: localProps.getProperty("agentApiBaseUrl")
+            ?: "http://10.0.2.2:8000"
+        buildConfigField("String", "AGENT_API_BASE_URL", "\"$agentApiBaseUrl\"")
+        val agentApiToken = providers.gradleProperty("agentApiToken").orNull
+            ?: localProps.getProperty("agentApiToken")
+            ?: ""
+        buildConfigField("String", "AGENT_API_TOKEN", "\"$agentApiToken\"")
     }
     buildTypes {
         release { isMinifyEnabled = false }
@@ -24,7 +40,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 // Give the APK a recognizable filename when it is shared outside the app.
@@ -55,4 +74,7 @@ dependencies {
 
     // DataStore (persistence #2: user preferences)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.mockito:mockito-core:5.14.2")
 }

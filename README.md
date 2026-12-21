@@ -46,6 +46,10 @@ On first build, Gradle may download the Gradle distribution and Android dependen
 
 See [the detailed project documentation](docs/PROJECT_DOCUMENTATION.md) for the package map, data flow, and implementation notes. The PDF edition is [available under `docs/`](docs/expense-tracker-documentation-v2.pdf).
 The two-page abstract is available as [PDF](docs/abstract.pdf) and [LaTeX source](docs/abstract.tex); its ACM class file is included at `docs/acmart.cls`.
+The [Phase 2 Mobile Design Document](docs/PHASE_2_MDD.md) maps the new rubric to the design, task split, current evidence, and remaining manual demonstrations.
+The [Phase 2 presentation and contribution guide](docs/PHASE_2_PRESENTATION_GUIDE.md) gives each of six speakers an outline and an honest reflection template.
+Phase 2 includes an Android draft receiver, the separate [Flutter companion](flutter_companion/README.md), and a development-only [AI backend](agent-backend/README.md). Gemini remains unverified live and is restricted to API users aged 18+ and API clients not directed to or likely accessed by under-18s. The Gemini API key stays on the backend; the separate `APP_TOKEN` currently compiled into Android is extractable from the APK and must not be treated as a secret.
+The [latest successful GitHub Actions validation run](https://github.com/Abdallah-ELfaramawy/team-10-expense-tracker/actions/runs/47373497965) passed Android tests/build, Flutter analysis and five tests, backend tests, both APK builds, and an AOSP emulator smoke test that opened Android's expense confirmation form from a deep link. It publishes both APKs as downloadable artifacts. Saving the draft on a physical phone still needs a manual demonstration.
 
 ## Course rubric references
 

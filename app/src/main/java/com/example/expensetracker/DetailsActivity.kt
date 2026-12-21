@@ -5,21 +5,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,9 +61,13 @@ fun DetailsScreen(id: Long, onBack: () -> Unit, vm: ExpenseViewModel = viewModel
     var editing by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Expense details") },
+                title = { Text("Expense details", style = MaterialTheme.typography.titleLarge) },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -73,14 +82,36 @@ fun DetailsScreen(id: Long, onBack: () -> Unit, vm: ExpenseViewModel = viewModel
             return@Scaffold
         }
         Column(
-            Modifier.padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier.padding(padding).verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(e.title, style = MaterialTheme.typography.headlineSmall)
-            Text(formatMoney(e.amount, currency), style = MaterialTheme.typography.headlineMedium)
-            Text("Category: ${e.category}")
-            Text("Date: ${formatDate(e.date)}")
-            if (e.note.isNotBlank()) Text("Note: ${e.note}")
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("EXPENSE", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(e.title, style = MaterialTheme.typography.headlineSmall)
+                    Text(formatMoney(e.amount, currency), style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    HorizontalDivider()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Category", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(e.category, style = MaterialTheme.typography.labelLarge)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Date", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(formatDate(e.date), style = MaterialTheme.typography.labelLarge)
+                    }
+                    if (e.note.isNotBlank()) {
+                        HorizontalDivider()
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Note", style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(e.note, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            }
 
             Button(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) { Text("Edit") }
             OutlinedButton(
@@ -92,7 +123,8 @@ fun DetailsScreen(id: Long, onBack: () -> Unit, vm: ExpenseViewModel = viewModel
             }
             OutlinedButton(
                 onClick = { vm.delete(e); onBack() },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
             ) { Text("Delete") }
         }
 

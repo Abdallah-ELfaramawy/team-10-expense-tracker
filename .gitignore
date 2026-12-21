@@ -4,7 +4,12 @@ local.properties
 .idea/
 build/
 captures/
+tmp/
 .DS_Store
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
 
 # LaTeX build artifacts for the ACM abstract
 docs/*.aux
