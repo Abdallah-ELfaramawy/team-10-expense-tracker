@@ -5,7 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class ExpenseDraftParserTest {
+class ExpenseDraftParserExtendedTest {
 
     private val base = "expensetracker://expense/new"
 

@@ -20,7 +20,8 @@ class SaveExpenseDraftTest {
         val calls = mockingDetails(dao).invocations
         assertEquals(1, calls.size)
         assertEquals("upsert", calls.single().method.name)
-        val saved = calls.single().arguments.single() as Expense
+        // A suspend call also receives a Continuation, so the expense is the first argument.
+        val saved = calls.single().arguments.first() as Expense
         assertEquals("Lunch", saved.title)
         assertEquals(120.0, saved.amount, 0.0)
         assertEquals("Food", saved.category)

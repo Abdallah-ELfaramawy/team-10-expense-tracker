@@ -5,7 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class ExpenseDraftValidatorTest {
+class ExpenseDraftValidatorExtendedTest {
 
     private fun create(
         title: String = "Lunch",
