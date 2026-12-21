@@ -56,7 +56,7 @@ class DetailsActivity : ComponentActivity() {
 @Composable
 fun DetailsScreen(id: Long, onBack: () -> Unit, vm: ExpenseViewModel = viewModel()) {
     val context = LocalContext.current
-    val expense by remember(id) { vm.observe(id) }.collectAsState(initial = null)
+    val expense by remember(id) { vm.observe(id) }.collectAsStateWithLifecycle(initialValue = null)
     val currency by vm.currency.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf(false) }
 
