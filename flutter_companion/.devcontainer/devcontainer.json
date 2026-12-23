@@ -1,0 +1,4 @@
+{
+  "image": "ghcr.io/cirruslabs/flutter:stable",
+  "forwardPorts": [8080]
+}
